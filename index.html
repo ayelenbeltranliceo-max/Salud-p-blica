@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadena de Impactos - Residuos y Salud</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #ecfdf5 0%, #a7f3d0 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #047857;
+            font-size: 28px;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            color: #6b7280;
+            font-size: 16px;
+            line-height: 1.4;
+        }
+
+        .score-box {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            margin-top: 20px;
+            display: none;
+        }
+
+        .score-box.show {
+            display: block;
+        }
+
+        .score-label {
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        .score-value {
+            color: white;
+            font-size: 48px;
+            font-weight: bold;
+        }
+
+        .instructions {
+            background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+            border-left: 4px solid #3b82f6;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .instructions-title {
+            color: #1e40af;
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .instructions-text {
+            color: #1e3a8a;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .game-area {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .chain-row {
+            border: 3px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+
+        .chain-row.correct {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+        }
+
+        .chain-row.partial {
+            border-color: #f59e0b;
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+        }
+
+        .chain-row.incorrect {
+            border-color: #ef4444;
+            background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+        }
+
+        .causa-box {
+            background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 15px;
+            text-align: center;
+            margin-bottom: 15px;
+            box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+            line-height: 1.4;
+        }
+
+        .selects-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .select-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .select-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #6b7280;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .select-label.vector {
+            color: #7c3aed;
+        }
+
+        .select-label.efecto {
+            color: #dc2626;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px 15px;
+            font-size: 14px;
+            font-weight: 600;
+            border: 3px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%236b7280' d='M6 9L1 4h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            padding-right: 35px;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        select.vector-select {
+            border-color: #c084fc;
+            background-color: #faf5ff;
+        }
+
+        select.vector-select:focus {
+            border-color: #9333ea;
+            box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.1);
+        }
+
+        select.vector-select.filled {
+            background: linear-gradient(135deg, #a855f7 0%, #9333ea 100%);
+            color: white;
+            border-color: #9333ea;
+        }
+
+        select.efecto-select {
+            border-color: #fca5a5;
+            background-color: #fef2f2;
+        }
+
+        select.efecto-select:focus {
+            border-color: #dc2626;
+            box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.1);
+        }
+
+        select.efecto-select.filled {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border-color: #dc2626;
+        }
+
+        select option {
+            background: white;
+            color: #1f2937;
+            padding: 10px;
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 14px;
+            display: none;
+            text-align: center;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct {
+            background: #d1fae5;
+            color: #047857;
+        }
+
+        .feedback.partial {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .feedback.incorrect {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn-check {
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+            color: white;
+        }
+
+        .btn-check:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+            opacity: 0.6;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+            color: white;
+        }
+
+        .results {
+            background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+            padding: 25px;
+            border-radius: 12px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h3 {
+            color: #047857;
+            font-size: 24px;
+            margin-bottom: 12px;
+        }
+
+        .results p {
+            color: #065f46;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .info-box {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .info-box h3 {
+            color: #1f2937;
+            font-size: 20px;
+            margin-bottom: 15px;
+        }
+
+        .info-box ul {
+            list-style: none;
+        }
+
+        .info-box li {
+            color: #4b5563;
+            padding: 12px 0;
+            font-size: 15px;
+            line-height: 1.6;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .info-box li:last-child {
+            border-bottom: none;
+        }
+
+        .info-box li::before {
+            content: "✓";
+            color: #10b981;
+            font-weight: bold;
+            margin-right: 12px;
+            font-size: 18px;
+        }
+
+        @media (max-width: 768px) {
+            h1 {
+                font-size: 22px;
+            }
+
+            .selects-container {
+                grid-template-columns: 1fr;
+            }
+
+            .buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Cadena de Impactos: Residuos y Salud Pública</h1>
+            <p class="subtitle">Selecciona el vector y la enfermedad correcta para cada causa</p>
+
+            <div class="score-box" id="scoreBox">
+                <p class="score-label">PUNTUACIÓN</p>
+                <p class="score-value" id="scoreValue">0/10</p>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="instructions">
+                <p class="instructions-title">📋 Instrucciones:</p>
+                <p class="instructions-text">Para cada causa, selecciona el vector de transmisión y la enfermedad resultante usando los menús desplegables</p>
+            </div>
+
+            <div id="chainsContainer"></div>
+
+            <div class="buttons">
+                <button class="btn btn-check" id="checkBtn">✓ Verificar Respuestas</button>
+                <button class="btn btn-reset" id="resetBtn">🔄 Reiniciar</button>
+            </div>
+
+            <div class="results" id="results">
+                <h3>🏆 Resultados</h3>
+                <p id="resultsText"></p>
+            </div>
+        </div>
+
+        <div class="info-box">
+            <h3>💡 Información Clave</h3>
+            <ul>
+                <li>La gestión inadecuada de residuos es un determinante social de la salud</li>
+                <li>Los vectores biológicos y ambientales amplifican los riesgos sanitarios</li>
+                <li>Las poblaciones vulnerables son las más afectadas por estos problemas</li>
+                <li>La prevención requiere intervenciones integrales en recolección, educación y vigilancia</li>
+            </ul>
+        </div>
+    </div>
+
+    <script>
+        const causas = [
+            { id: 'c1', text: 'Acumulación de residuos orgánicos sin recolección' },
+            { id: 'c2', text: 'Vertido de aguas residuales en fuentes hídricas' },
+            { id: 'c3', text: 'Llantas abandonadas con agua estancada' },
+            { id: 'c4', text: 'Residuos hospitalarios mal dispuestos' },
+            { id: 'c5', text: 'Botadero a cielo abierto cerca de viviendas' }
+        ];
+
+        const vectores = [
+            { id: 'v1', text: 'Moscas y cucarachas' },
+            { id: 'v2', text: 'Contaminación del agua' },
+            { id: 'v3', text: 'Mosquitos Aedes aegypti' },
+            { id: 'v4', text: 'Exposición directa a patógenos' },
+            { id: 'v5', text: 'Roedores y lixiviados' }
+        ];
+
+        const efectos = [
+            { id: 'e1', text: 'Enfermedades diarreicas y parasitosis' },
+            { id: 'e2', text: 'Hepatitis A y cólera' },
+            { id: 'e3', text: 'Dengue, Zika y Chikungunya' },
+            { id: 'e4', text: 'Infecciones por VIH, Hepatitis B y C' },
+            { id: 'e5', text: 'Leptospirosis e infecciones respiratorias' }
+        ];
+
+        const correctConnections = {
+            'c1': { vector: 'v1', efecto: 'e1' },
+            'c2': { vector: 'v2', efecto: 'e2' },
+            'c3': { vector: 'v3', efecto: 'e3' },
+            'c4': { vector: 'v4', efecto: 'e4' },
+            'c5': { vector: 'v5', efecto: 'e5' }
+        };
+
+        let connections = {};
+        let showResults = false;
+
+        function init() {
+            renderChains();
+            setupEventListeners();
+        }
+
+        function renderChains() {
+            const container = document.getElementById('chainsContainer');
+            container.innerHTML = '';
+
+            causas.forEach(causa => {
+                const row = document.createElement('div');
+                row.className = 'chain-row';
+                row.id = `chain-${causa.id}`;
+
+                const connection = connections[causa.id] || {};
+
+                // Crear opciones para vectores
+                let vectorOptions = '<option value="">-- Selecciona un vector --</option>';
+                vectores.forEach(v => {
+                    const selected = connection.vector === v.id ? 'selected' : '';
+                    vectorOptions += `<option value="${v.id}" ${selected}>${v.text}</option>`;
+                });
+
+                // Crear opciones para efectos
+                let efectoOptions = '<option value="">-- Selecciona una enfermedad --</option>';
+                efectos.forEach(e => {
+                    const selected = connection.efecto === e.id ? 'selected' : '';
+                    efectoOptions += `<option value="${e.id}" ${selected}>${e.text}</option>`;
+                });
+
+                const vectorClass = connection.vector ? 'filled' : '';
+                const efectoClass = connection.efecto ? 'filled' : '';
+
+                row.innerHTML = `
+                    <div class="causa-box">${causa.text}</div>
+                    <div class="selects-container">
+                        <div class="select-wrapper">
+                            <label class="select-label vector">🦟 Vector / Mecanismo</label>
+                            <select class="vector-select ${vectorClass}" 
+                                    data-causa="${causa.id}" 
+                                    data-type="vector"
+                                    ${showResults ? 'disabled' : ''}>
+                                ${vectorOptions}
+                            </select>
+                        </div>
+                        <div class="select-wrapper">
+                            <label class="select-label efecto">🏥 Enfermedad / Efecto</label>
+                            <select class="efecto-select ${efectoClass}" 
+                                    data-causa="${causa.id}" 
+                                    data-type="efecto"
+                                    ${showResults ? 'disabled' : ''}>
+                                ${efectoOptions}
+                            </select>
+                        </div>
+                    </div>
+                    <div class="feedback" id="feedback-${causa.id}"></div>
+                `;
+
+                container.appendChild(row);
+
+                // Agregar event listeners a los selects
+                const vectorSelect = row.querySelector('.vector-select');
+                const efectoSelect = row.querySelector('.efecto-select');
+
+                vectorSelect.addEventListener('change', (e) => handleSelectChange(e, causa.id, 'vector'));
+                efectoSelect.addEventListener('change', (e) => handleSelectChange(e, causa.id, 'efecto'));
+            });
+        }
+
+        function handleSelectChange(event, causaId, type) {
+            const value = event.target.value;
+            
+            if (!connections[causaId]) {
+                connections[causaId] = {};
+            }
+
+            if (value) {
+                connections[causaId][type] = value;
+                event.target.classList.add('filled');
+            } else {
+                delete connections[causaId][type];
+                event.target.classList.remove('filled');
+            }
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            showResults = true;
+
+            causas.forEach(causa => {
+                const connection = connections[causa.id];
+                const correct = correctConnections[causa.id];
+                const row = document.getElementById(`chain-${causa.id}`);
+                const feedback = document.getElementById(`feedback-${causa.id}`);
+
+                if (!connection || !connection.vector || !connection.efecto) {
+                    row.className = 'chain-row';
+                    feedback.className = 'feedback';
+                    feedback.textContent = '⚠️ Completa ambas selecciones';
+                    feedback.classList.add('show', 'incorrect');
+                    return;
+                }
+
+                const vectorCorrect = connection.vector === correct.vector;
+                const efectoCorrect = connection.efecto === correct.efecto;
+
+                if (vectorCorrect && efectoCorrect) {
+                    row.className = 'chain-row correct';
+                    feedback.className = 'feedback correct show';
+                    feedback.textContent = '✓ ¡Correcto! Cadena completa';
+                    score += 2;
+                } else if (vectorCorrect || efectoCorrect) {
+                    row.className = 'chain-row partial';
+                    feedback.className = 'feedback partial show';
+                    feedback.textContent = '⚠ Parcialmente correcto';
+                    score += 1;
+                } else {
+                    row.className = 'chain-row incorrect';
+                    feedback.className = 'feedback incorrect show';
+                    feedback.textContent = '✗ Ambas respuestas incorrectas';
+                }
+            });
+
+            document.getElementById('scoreValue').textContent = `${score}/10`;
+            document.getElementById('scoreBox').classList.add('show');
+
+            const resultsDiv = document.getElementById('results');
+            const resultsText = document.getElementById('resultsText');
+            
+            if (score === 10) {
+                resultsText.textContent = '🎉 ¡Perfecto! Dominas completamente las cadenas de impacto en salud pública relacionadas con la gestión de residuos.';
+            } else if (score >= 7) {
+                resultsText.textContent = '👏 ¡Muy bien! Tienes un buen conocimiento del tema. Revisa las conexiones incorrectas para mejorar.';
+            } else if (score >= 5) {
+                resultsText.textContent = '👍 Buen intento. Revisa las conexiones incorrectas y la información clave para comprender mejor las relaciones.';
+            } else {
+                resultsText.textContent = '📚 Sigue aprendiendo. Revisa la información clave y practica para comprender mejor las relaciones causa-efecto.';
+            }
+
+            resultsDiv.classList.add('show');
+            document.getElementById('checkBtn').disabled = true;
+            
+            // Deshabilitar todos los selects
+            document.querySelectorAll('select').forEach(select => {
+                select.disabled = true;
+            });
+        }
+
+        function resetGame() {
+            connections = {};
+            showResults = false;
+            document.getElementById('scoreBox').classList.remove('show');
+            document.getElementById('results').classList.remove('show');
+            document.getElementById('checkBtn').disabled = false;
+            renderChains();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('checkBtn').addEventListener('click', checkAnswers);
+            document.getElementById('resetBtn').addEventListener('click', resetGame);
+        }
+
+        init();
+    </script>
+</body>
+</html>
